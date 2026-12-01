@@ -1,0 +1,20 @@
+name: Bash Lint
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check bash syntax
+        run: bash -n monitoring.sh
+
+      - name: Run ShellCheck
+        run: shellcheck monitoring.sh
