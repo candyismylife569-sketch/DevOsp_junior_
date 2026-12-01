@@ -69,3 +69,12 @@ sudo MONITORING_URL="[https://example.com](https://example.com)" /usr/local/bin/
 ```bash
 journalctl -u monitoring.service -n 20 --no-pager
 ```
+## Пример вывода
+
+После запуска и перезапуска процесса `test` в `/var/log/monitoring.log` появляются такие записи:
+
+```text
+2026-12-01 14:18:12 Monitoring server [https://test.com/monitoring/test/api](https://test.com/monitoring/test/api) is unavailable (curl code: 60)
+2026-12-01 14:18:18 Process test restarted (old PID: 68960, new PID: 69103)
+2026-12-01 14:18:18 Monitoring server [https://test.com/monitoring/test/api](https://test.com/monitoring/test/api) is unavailable (curl code: 60)
+```
