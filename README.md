@@ -1,57 +1,58 @@
-# DevOps_junior — Мониторинг процесса test
+# DevOps_junior - Мониторинг процесса test
 
-Тестовое задание на позицию DevOps junior от компании Effective MobileИсточник условия: https://github.com/9868-08/Effective-Mobile
+Тестовое задание на позицию DevOps junior от компании Effective Mobile.
+Ссылка на условие: https://github.com/9868-08/Effective-Mobile
 
-## Что я сделал и не сделал
+## Что сделал и что не делал
 
 Сделано:
-1. Bash-скрипт мониторинга процесса test (`monitoring.sh`), параметры можно менять через переменные окружения.
-2. Отслеживание перезапуска процесса по смене PID и запись в `/var/log/monitoring.log`.
-3. Проверка доступности https://test.com/monitoring/test/api по HTTPS с таймаутом 10 секунд и записью кода ошибки `curl`.
-4. Юниты systemd (`monitoring.service` и `monitoring.timer`) для автозапуска и работы раз в минуту.
-5. Обработка пустого PID-файла и ситуации, когда запущено несколько процессов `test`.
-6. Автопроверка синтаксиса (`bash -n` и `shellcheck`) в GitHub Actions.
+1. Скрипт на bash для мониторинга процесса test (`monitoring.sh`), настройки можно менять через переменные окружения.
+2. Проверка перезапуска процесса по смене PID, запись в `/var/log/monitoring.log`.
+3. Проверка доступности https://test.com/monitoring/test/api по HTTPS (таймаут 10 сек) и запись кода ошибки `curl` в лог.
+4. Юниты systemd (`monitoring.service` и `monitoring.timer`) для автозапуска и запуска раз в минуту.
+5. Учел несколько запущенных процессов `test` и пустой PID-файл.
+6. Проверка синтаксиса (`bash -n` и `shellcheck`) в GitHub Actions.
 
-Не сделано: ротация логов (`logrotate`), отдельный системный пользователь и блокировка `flock` — слишком долго разбираться с нуля, не укладывается в 6–8 часов.
+Не делал: ротацию логов (`logrotate`), отдельного системного пользователя и блокировку `flock`. С нуля на это уйдет много времени, в 6-8 часов не укладывается.
 
-## Как запустить на своём Linux
+## Как запустить на Linux
 
-1. Склонировать репозиторий и закинуть файлы в нужные папки:
+1. Склонировать репозиторий и скопировать файлы:
 ```bash
-git clone https://github.com/candyismylife569-sketch/DevOsp_junior_.git
+git clone [https://github.com/candyismylife569-sketch/DevOsp_junior_.git](https://github.com/candyismylife569-sketch/DevOsp_junior_.git)
 cd DevOsp_junior_
 sudo cp monitoring.sh /usr/local/bin/monitoring.sh
 sudo chmod +x /usr/local/bin/monitoring.sh
 sudo cp monitoring.service monitoring.timer /etc/systemd/system/
 ```
 
-2. Обновить systemd и включить таймер:
+2. Перечитать конфиги systemd и включить таймер:
 ```bash
 sudo systemctl daemon-reload
 sudo systemctl enable --now monitoring.timer
 ```
 
-3. Проверить, что таймер запустился:
+3. Проверить, что таймер работает:
 ```bash
 systemctl list-timers --all | grep monitoring
 ```
 
 ## Как проверял
 
-1. Создал и запустил фейковый процесс `test` в фоне:
+1. Сделал тестовый процесс `test` и запустил в фоне:
 ```bash
 printf '#!/bin/sh\nsleep 300\n' > /tmp/test
 chmod +x /tmp/test
 /tmp/test &
 ```
 
-2. Прогнал скрипт первый раз — создался `/tmp/test_monitor.pid`, а в `/var/log/monitoring.log` записалась ошибка `curl`, так как `test.com` недоступен:
+2. Запустил скрипт первый раз. Создался `/tmp/test_monitor.pid`, а в `/var/log/monitoring.log` записалась ошибка `curl`, потому что `test.com` не отвечает:
 ```bash
 sudo /usr/local/bin/monitoring.sh
 cat /var/log/monitoring.log
 ```
 
-3. Убил процесс, запустил заново и ещё раз прогнал скрипт — в логе появилась строка о смене PID:
+3. Убил процесс, запустил заново и еще раз вызвал скрипт. В логе появилась запись о перезапуске:
 ```bash
 pkill -x test
 /tmp/test &
@@ -59,7 +60,7 @@ sudo /usr/local/bin/monitoring.sh
 cat /var/log/monitoring.log
 ```
 
-4. Проверил, что при рабочем адресе ошибки в лог не пишутся:
+4. Проверил с рабочим адресом, чтобы убедиться, что без ошибки ничего лишнего в лог не пишется:
 ```bash
 sudo MONITORING_URL="[https://example.com](https://example.com)" /usr/local/bin/monitoring.sh
 ```
@@ -68,7 +69,3 @@ sudo MONITORING_URL="[https://example.com](https://example.com)" /usr/local/bin/
 ```bash
 journalctl -u monitoring.service -n 20 --no-pager
 ```
-
-
-
-
